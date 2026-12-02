@@ -82,21 +82,6 @@ public class UCUtils implements ModInitializer {
             }
         });
 
-        // show health for hydration bar sync
-        synchronisedMinuteTimer.add(currentTick -> {
-            // every 3 minutes starting from first (not third) minute
-            if ((currentTick + 2) % 3 != 0) {
-                return;
-            }
-
-            // delayed to wait for afk message if in same minute
-            utilService.delayedAction(() -> {
-                if (storage.isUnicaCity() && !nameTagService.isAfk(player.getPlainTextName()) && configuration.getOptions().miscellaneous().showHydration()) {
-                    commandService.sendCommandWithHiddenOutput("health");
-                }
-            }, 50);
-        });
-
         // asynchronously save every 10 minutes
         synchronisedMinuteTimer.add(currentTick -> {
             // every 10 minutes
