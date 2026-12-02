@@ -62,11 +62,11 @@ public class TheRettingtonCompanionIntegration implements TheRettingtonCompanion
                 toHiddenMessage(compile("^\\[BattlePass] Hol dir tolle Belohnungen mit unserem BattlePass!\n\\[BattlePass] Öffne ihn jederzeit mit /battlepass\\.$")),
                 toHiddenMessage(compile("^\\[Hausauktion] Du suchst ein Haus\\? Bei Hausauktionen kommen immer wieder Häuser unter den Hammer!\n\\[Hausauktion] Lade dir die kostenlose Hausauktion-App auf dein Handy und biete mit\\.$")),
                 // vote
-                toHiddenMessage(compile("^» Mit deinen Votes kannst du uns täglich unterstützen!$")),
-                toHiddenMessage(compile("^» Du siehst bei /vote alle Seiten bei welchen du voten kannst\\.$")),
-                toHiddenMessage(compile("^» Du erhältst diese Nachricht nach dem Voten nicht mehr\\.$")),
+                toHiddenMessage(compile("^ » Mit deinen Votes kannst du uns täglich unterstützen!$")),
+                toHiddenMessage(compile("^ » Du siehst bei /vote alle Seiten bei welchen du voten kannst\\.$")),
+                toHiddenMessage(compile("^ » Du erhältst diese Nachricht nach dem Voten nicht mehr\\.$")),
                 // afk
-                toHiddenMessage(compile("^Info: Deine PayDay-Zeit läuft nun weiter\\.$")),
+                toHiddenMessage(compile("^ {2}Info: Deine PayDay-Zeit läuft nun weiter\\.$")),
                 // rubbish
                 toHiddenMessage(compile("^Du hast etwas aus dem Mülleimer genommen\\.$")),
                 toHiddenMessage(compile("^Du durchwühlst den Mülleimer\\.$")),
