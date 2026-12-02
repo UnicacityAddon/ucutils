@@ -71,7 +71,7 @@ public class AnglerListener implements IMessageReceiveListener {
             }
 
             gameMode.useItem(player, MAIN_HAND);
-            player.swing(MAIN_HAND);
+            player.swing(MAIN_HAND, player.getMainHandItem().getInteractAnimation(), false);
             return true;
         }
 

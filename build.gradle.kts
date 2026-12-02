@@ -5,9 +5,6 @@ plugins {
     `maven-publish`
 }
 
-version = providers.gradleProperty("mod_version").get()
-group = providers.gradleProperty("maven_group").get()
-
 repositories {
     // Add repositories to retrieve artifacts from in here.
     // You should only use this when depending on other mods because
@@ -30,7 +27,6 @@ repositories {
 dependencies {
     // To change the versions see the gradle.properties file
     minecraft("com.mojang:minecraft:${providers.gradleProperty("minecraft_version").get()}")
-
     implementation("net.fabricmc:fabric-loader:${providers.gradleProperty("loader_version").get()}")
 
     // Fabric API. This is technically optional, but you probably want it anyway.
@@ -42,13 +38,15 @@ dependencies {
 
     // https://github.com/TerraformersMC/ModMenu
     compileOnly("com.terraformersmc:modmenu:${providers.gradleProperty("modmenu_version").get()}")
+    localRuntime("com.terraformersmc:modmenu:${providers.gradleProperty("modmenu_version").get()}")
 
     // https://github.com/atteo/classindex
     include("org.atteo.classindex:classindex:3.13")
     implementation("org.atteo.classindex:classindex:3.13")
     annotationProcessor("org.atteo.classindex:classindex:3.13")
 
-    compileOnly("maven.modrinth:the-rettington-companion:2.5.0")
+    compileOnly("maven.modrinth:the-rettington-companion:2.6.1+26.3")
+    localRuntime("maven.modrinth:the-rettington-companion:2.6.1+26.3")
 }
 
 tasks.processResources {

@@ -21,7 +21,8 @@ import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.player.LocalPlayer;
 import org.slf4j.Logger;
 
-import static com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM;
+import static com.mojang.blaze3d.platform.InputConstants.UNKNOWN;
+import static com.mojang.blaze3d.platform.InputConstants.Type.KEYBOARD;
 import static java.lang.Boolean.getBoolean;
 import static java.lang.System.currentTimeMillis;
 import static java.util.Objects.isNull;
@@ -29,7 +30,6 @@ import static java.util.concurrent.TimeUnit.MINUTES;
 import static net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper.registerKeyMapping;
 import static net.minecraft.client.KeyMapping.Category.register;
 import static net.minecraft.resources.Identifier.fromNamespaceAndPath;
-import static org.lwjgl.glfw.GLFW.GLFW_KEY_UNKNOWN;
 import static org.slf4j.LoggerFactory.getLogger;
 
 public class UCUtils implements ModInitializer {
@@ -56,7 +56,7 @@ public class UCUtils implements ModInitializer {
     public static final UtilService utilService = new UtilService();
 
     public static final KeyMapping.Category KEY_CATEGORY = register(fromNamespaceAndPath(MOD_ID, "name"));
-    public static final KeyMapping REINFORCEMENT_ACCEPT_KEY = registerKeyMapping(new KeyMapping("ucutils.key.reinforcement_accept", KEYSYM, GLFW_KEY_UNKNOWN, KEY_CATEGORY));
+    public static final KeyMapping REINFORCEMENT_ACCEPT_KEY = registerKeyMapping(new KeyMapping("ucutils.key.reinforcement_accept", KEYBOARD, UNKNOWN.getValue(), KEY_CATEGORY));
 
     public static LocalPlayer player;
     public static ClientPacketListener networkHandler;

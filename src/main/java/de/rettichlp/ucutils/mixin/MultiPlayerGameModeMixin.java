@@ -1,26 +1,24 @@
 package de.rettichlp.ucutils.mixin;
 
-import com.mojang.authlib.GameProfile;
-import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.NonNull;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.List;
 
 import static de.rettichlp.ucutils.UCUtils.commandService;
-import static de.rettichlp.ucutils.UCUtils.player;
 import static de.rettichlp.ucutils.UCUtils.storage;
 import static net.minecraft.world.item.Items.GLASS_BOTTLE;
 
-@Mixin(LocalPlayer.class)
-public class LocalPlayerMixin extends AbstractClientPlayer {
+@Mixin(MultiPlayerGameMode.class)
+public class MultiPlayerGameModeMixin {
 
     @Unique
     private final static List<Vec3> SHOP_LOCATIONS = List.of(
@@ -28,21 +26,17 @@ public class LocalPlayerMixin extends AbstractClientPlayer {
             new Vec3(1027, 69, 275)
     );
 
-    public LocalPlayerMixin(ClientLevel level, GameProfile gameProfile) {
-        super(level, gameProfile);
-    }
-
-    @Inject(method = "drop", at = @At("HEAD"), cancellable = true)
-    private void ucutils$dropHead(boolean all, CallbackInfoReturnable<Boolean> cir) {
+    @Inject(method = "dropItem", at = @At("HEAD"), cancellable = true)
+    private void ucutils$dropItemHead(LocalPlayer player, boolean all, CallbackInfo ci) {
         if (!storage.isUnicaCity()) {
             return;
         }
 
-        ItemStack selectedItem = getInventory().getSelectedItem();
+        ItemStack selectedItem = player.getInventory().getSelectedItem();
 
-        if (selectedItem.is(GLASS_BOTTLE) && isNearShop()) {
+        if (selectedItem.is(GLASS_BOTTLE) && isNearShop(player)) {
             // cancel drop
-            cir.cancel();
+            ci.cancel();
 
             // execute command
             commandService.sendCommand("sell pfand");
@@ -50,8 +44,8 @@ public class LocalPlayerMixin extends AbstractClientPlayer {
     }
 
     @Unique
-    private boolean isNearShop() {
-        Vec3 position = player.position();
+    private boolean isNearShop(@NonNull LocalPlayer localPlayer) {
+        Vec3 position = localPlayer.position();
         return SHOP_LOCATIONS.stream().anyMatch(blockPos -> position.closerThan(blockPos, 3));
     }
 }
