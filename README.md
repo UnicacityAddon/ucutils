@@ -58,7 +58,6 @@ und [The Rettington Companion](https://modrinth.com/mod/the-rettington-companion
 - Beim Anklicken eines Bankautomaten wird das verfügbare Geld (im Automaten) angezeigt
 - Die Hitbox eines Spielers wird in der Fraktionsfarbe des Spielers angezeigt
 - Der Aktienmarkt besitzt farbliche Hervorhebungen, die den Gewinn anzeigen
-- Die Benachrichtigung, dass man ein Levelup kaufen kann, ist weniger penetrant und in die EXP-Nachricht integriert
 - Sollte bei `/einzahlen` der Bankautomat nicht so viel Platz haben wie eingezahlt werden soll, wird ein zusätzlicher Button angezeigt,
   der so viel Geld einzahlt, bis der Bankautomat voll ist
 - Mit dem `/aktien` Befehl wird die Aktien-App auf dem Händy direkt geöffnet, sodass man nicht mehr manuell durch das Handy navigieren
