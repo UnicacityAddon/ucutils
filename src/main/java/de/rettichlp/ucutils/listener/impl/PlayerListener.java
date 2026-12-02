@@ -52,7 +52,7 @@ public class PlayerListener implements IMessageReceiveListener {
     private static final Pattern JAIL_UNJAIL_PATTERN = compile("^\\[Gefängnis] Du bist nun wieder frei!$");
 
     // premium
-    private static final Pattern PREMIUM_PATTERN = compile("^\\[Premium] Dein Premium Account ist noch .+ aktiv\\.$");
+    private static final Pattern PREMIUM_PATTERN = compile("^▸ Shop & Premium » Dein Premium Account ist noc… \\[Details]$");
 
     // requests
     private static final Pattern ACCEPT_PATTERN = compile("^\\[Deal] (?:\\[UC])?(?<playerName>[a-zA-Z0-9_]+) hat den Deal angenommen\\.$");
