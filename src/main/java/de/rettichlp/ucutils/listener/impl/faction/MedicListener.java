@@ -45,6 +45,7 @@ public class MedicListener implements IMessageReceiveListener {
     public static final Duration MEDIC_PILL_DURATION = ofMinutes(4);
 
     private static final Pattern MEDIC_BANDAGE_PATTERN = compile("^(?:\\[UC])?(?<playerName>[a-zA-Z0-9_]+) hat dich bandagiert\\.$");
+    private static final Pattern MEDIC_BANDAGE_SELF_PATTERN = compile("^Du hast dich bandagiert\\.$");
     private static final Pattern MEDIC_BANDAGE_GIVE_PATTERN = compile("^Du hast (?:\\[UC])?(?<playerName>[a-zA-Z0-9_]+) bandagiert\\.$");
     private static final Pattern MEDIC_BANDAGE_ALREADY_GIVEN_PATTERN = compile("^Der Spieler ist bereits bandagiert\\. \\(\\d+ Sekunden? verbleibend\\)$");
     private static final Pattern MEDIC_BANDAGE_ALREADY_GIVEN_SELF_PATTERN = compile("^Du bist bereits bandagiert\\. \\(\\d+ Sekunden? verbleibend\\)$");
@@ -67,6 +68,12 @@ public class MedicListener implements IMessageReceiveListener {
     public boolean onMessageReceive(Component text, String message) {
         Matcher medicBandageMatcher = MEDIC_BANDAGE_PATTERN.matcher(message);
         if (medicBandageMatcher.find()) {
+            new Countdown("Bandage", MEDIC_BANDAGE_DURATION);
+            return true;
+        }
+
+        Matcher medicBandageSelfMatcher = MEDIC_BANDAGE_SELF_PATTERN.matcher(message);
+        if (medicBandageSelfMatcher.find()) {
             new Countdown("Bandage", MEDIC_BANDAGE_DURATION);
             return true;
         }
