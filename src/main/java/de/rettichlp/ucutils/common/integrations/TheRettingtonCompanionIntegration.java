@@ -43,9 +43,6 @@ public class TheRettingtonCompanionIntegration implements TheRettingtonCompanion
     @Override
     public List<HiddenMessageEntry.HiddenMessage> getHiddenMessages() {
         return List.of(
-                // join
-                toHiddenMessage(compile("^» Dein Account wird nicht mit einem Passwort geschützt!$")),
-                toHiddenMessage(compile("^» Schütze deinen Account mit /passwort new \\[Passwort]\\.$")),
                 // rotators
                 toHiddenMessage(compile("^\\[F\\.A\\.Q] Du hast Fragen zum Server\\? Dann schau doch mal in unser FAQ rein\\.\n\\[F\\.A\\.Q] Dort sind viele Antworten auf all deine Fragen\\.$")),
                 toHiddenMessage(compile("^\\[Shop] Hast du schon die tollen Sachen in unserem Shop entdeckt\\?\n\\[Shop] Wir bedanken uns bei allen Unterstützern!$")),

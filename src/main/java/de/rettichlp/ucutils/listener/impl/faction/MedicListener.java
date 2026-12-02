@@ -49,8 +49,8 @@ public class MedicListener implements IMessageReceiveListener {
     private static final Pattern MEDIC_BANDAGE_GIVE_PATTERN = compile("^Du hast (?:\\[UC])?(?<playerName>[a-zA-Z0-9_]+) bandagiert\\.$");
     private static final Pattern MEDIC_BANDAGE_ALREADY_GIVEN_PATTERN = compile("^Der Spieler ist bereits bandagiert\\. \\(\\d+ Sekunden? verbleibend\\)$");
     private static final Pattern MEDIC_BANDAGE_ALREADY_GIVEN_SELF_PATTERN = compile("^Du bist bereits bandagiert\\. \\(\\d+ Sekunden? verbleibend\\)$");
-    private static final Pattern MEDIC_PILL_PATTERN = compile("^\\[Medic] Doktor (?:\\[UC])?(?<playerName>[a-zA-Z0-9_]+) hat dir Schmerzpillen verabreicht\\.$");
-    private static final Pattern MEDIC_PILL_GIVE_PATTERN = compile("^\\[Medic] Du hast (?:\\[UC])?(?<playerName>[a-zA-Z0-9_]+) Schmerzpillen verabreicht\\.$");
+    private static final Pattern MEDIC_PILL_PATTERN = compile("^● ᴍᴇᴅɪᴄ » Doktor (?:\\[UC])?(?<playerName>[a-zA-Z0-9_]+) hat dir Schmerzpillen verabreicht\\.$");
+    private static final Pattern MEDIC_PILL_GIVE_PATTERN = compile("^● ᴍᴇᴅɪᴄ » Du hast (?:\\[UC])?(?<playerName>[a-zA-Z0-9_]+) Schmerzpillen verabreicht\\.$");
     private static final Pattern MEDIC_REVIVE_START_PATTERN = compile("^Du beginnst mit der Wiederbelebung von (?:\\[UC])?(?<playerName>[a-zA-Z0-9_]+)\\.\\.\\.$");
     private static final Pattern MEDIC_STATUS_PATTERN = compile("^HQ: (?:\\[UC])?(?<playerName>[a-zA-Z0-9_]+) hat den Status (?<status>[1-6]) \\(.+\\) betreten\\.$");
     private static final Pattern LABOR_TRANSPORT_STARTED_PATTERN = compile("^\\[ʟᴀʙᴏʀ] Transport gestartet: (?<chestAmount>\\d+) ᴋɪsᴛᴇɴ mit (?<ingredientAmount>\\d+) (?<ingredient>.+)$");

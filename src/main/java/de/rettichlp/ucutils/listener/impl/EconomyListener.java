@@ -30,38 +30,37 @@ import static net.minecraft.network.chat.CommonComponents.SPACE;
 import static net.minecraft.network.chat.Component.literal;
 import static net.minecraft.network.chat.TextColor.GOLD;
 import static net.minecraft.network.chat.TextColor.GRAY;
-import static net.minecraft.network.chat.TextColor.RED;
 
 @UCUtilsListener
 public class EconomyListener implements IMessageReceiveListener {
 
     // bank
-    private static final Pattern BANK_STATEMENT_PATTERN = compile("^Ihr Bankguthaben beträgt: \\+(?<amount>\\d+)\\$$");
-    private static final Pattern BANK_NEW_BALANCE_PAYDAY_PATTERN = compile("^Neuer Betrag: (?<amount>\\d+)\\$ \\([+-]\\d+\\$\\)$");
-    private static final Pattern BANK_TRANSFER_TO_PATTERN = compile("^Du hast (?:\\[UC])?(?<playerName>[a-zA-Z0-9_]+) (?<amount>\\d+)\\$ überwiesen!$");
-    private static final Pattern BANK_TRANSFER_GET_PATTERN = compile("^(?:\\[UC])?(?<playerName>[a-zA-Z0-9_]+) hat dir (?<amount>\\d+)\\$ überwiesen!$");
+    private static final Pattern BANK_STATEMENT_PATTERN = compile("^» Guthaben: (?<amount>\\d+(?:\\.\\d{3})*)\\$$");
+    private static final Pattern BANK_NEW_BALANCE_PAYDAY_PATTERN = compile("▶ Kontostand: (?<amountOld>\\d+(?:\\.\\d{3})*)\\$ » (?<amountNew>\\d+(?:\\.\\d{3})*)\\$ \\((?<amountDiff>[+-]\\d+(?:\\.\\d{3})*)\\$\\)");
+    private static final Pattern BANK_TRANSFER_TO_PATTERN = compile("^● ʙᴀɴᴋ » Du hast (?<amount>\\d+(?:\\.\\d{3})*)\\$ an (?:\\[UC])?(?<playerName>[a-zA-Z0-9_]+) überwiesen\\.$");
+    private static final Pattern BANK_TRANSFER_GET_PATTERN = compile("^● ʙᴀɴᴋ » (?:\\[UC])?(?<playerName>[a-zA-Z0-9_]+) hat dir (?<amount>\\d+(?:\\.\\d{3})*)\\$ überwiesen\\.$");
     private static final Pattern BANK_TRANSFER_FBANK_PATTERN = compile("^Du hast der Fraktion (?<faction>.+) (?<amount>\\d+)\\$ überwiesen!$");
-    private static final Pattern BANK_NEW_BALANCE_BANK_PATTERN = compile("^Neuer Bankkontostand: (?<amount>\\d+)\\$$");
-    private static final Pattern BANK_NEW_BALANCE_CASH_PATTERN = compile("^Neuer Bargeldbestand: (?<amount>\\d+)\\$$");
-    private static final Pattern BANK_DEPOSIT_ATM_TOO_MUCH_PATTERN = compile("^Du versuchst (?<amount>\\d+)\\$ einzuzahlen, der Bankautomat hat aber nur Platz für (?<availableAmount>\\d+)\\$\\. Fortfahren\\? \\[Bestätigen]$");
+    private static final Pattern BANK_NEW_BALANCE_BANK_PATTERN = compile("^» Neuer Kontostand: (?<amount>\\d+(?:\\.\\d{3})*)\\$$");
+    private static final Pattern BANK_NEW_BALANCE_CASH_PATTERN = compile("^» Bargeld: (?<amount>\\d+(?:\\.\\d{3})*)\\$$");
+    private static final Pattern BANK_DEPOSIT_ATM_TOO_MUCH_PATTERN = compile("^● ʙᴀɴᴋ » Im Automaten ist nur Platz für (?<availableAmount>\\d+(?:\\.\\d{3})*)\\$, du wolltest (?<amount>\\d+(?:\\.\\d{3})*)\\$ einzahlen\\. \\[Bestätigen]$");
     private static final Pattern BANK_DAILY_REWARD_PATTERN = compile("^• \\+ (?<amount>\\d+)\\$ \\(auf die Bank\\)$");
     private static final Pattern BANK_REMOVE_PATTERN = compile("^-(?<amount>\\d+)\\$ \\(Karte\\)$");
 
     // cash
-    private static final Pattern CASH_GIVE_PATTERN = compile("^Du hast (?:\\[UC])?(?<playerName>[a-zA-Z0-9_]+) (?<amount>\\d+)\\$ gegeben!$");
-    private static final Pattern CASH_TAKE_PATTERN = compile("^(?:\\[UC])?(?<playerName>[a-zA-Z0-9_]+) hat dir (?<amount>\\d+)\\$ gegeben!$");
+    private static final Pattern CASH_GIVE_PATTERN = compile("^Du hast (?:\\[UC])?(?<playerName>[a-zA-Z0-9_]+) (?<amount>\\d+(?:\\.\\d{3})*)\\$ gegeben!$");
+    private static final Pattern CASH_TAKE_PATTERN = compile("^(?:\\[UC])?(?<playerName>[a-zA-Z0-9_]+) hat dir (?<amount>\\d+(?:\\.\\d{3})*)\\$ gegeben!$");
     private static final Pattern CASH_TO_FBANK_PATTERN = compile("^\\[F-Bank] (?:\\[UC])?(?<playerName>[a-zA-Z0-9_]+) hat (?<amount>\\d+)\\$ in die Fraktionsbank eingezahlt\\. Grund: (?<reason>.+)$");
     private static final Pattern CASH_FROM_FBANK_PATTERN = compile("^\\[F-Bank] (?:\\[UC])?(?<playerName>[a-zA-Z0-9_]+) hat (?<amount>\\d+)\\$ aus der Fraktionsbank ausgezahlt\\.$");
-    private static final Pattern CASH_TO_BANK_PATTERN = compile("^Eingezahlt: \\+(?<amount>\\d+)\\$$");
-    private static final Pattern CASH_FROM_BANK_PATTERN = compile("^Auszahlung: -(?<amount>\\d+)\\$$");
+    private static final Pattern CASH_TO_BANK_PATTERN = compile("^» Eingezahlt: \\+(?<amount>\\d+(?:\\.\\d{3})*)\\$$");
+    private static final Pattern CASH_FROM_BANK_PATTERN = compile("^» Ausgezahlt: -(?<amount>\\d+(?:\\.\\d{3})*)\\$$");
     private static final Pattern CASH_GET_PATTERN = compile("^\\+(?<amount>\\d+)\\$$");
     private static final Pattern CASH_GET_COMBO_PATTERN = compile("^\\[Combo] x\\d+ Fang-Combo! \\+(?<amount>\\d+)\\$$");
     private static final Pattern CASH_REMOVE_PATTERN = compile("^-(?<amount>\\d+)\\$$");
-    private static final Pattern CASH_STATS_PATTERN = compile("^- Geld: (?<amount>\\d+)\\$$");
+    private static final Pattern CASH_STATS_PATTERN = compile("^Geld {13}(?<amount>\\d+(?:\\.\\d{3})*)\\$$");
     private static final Pattern CASH_DAILY_REWARD_PATTERN = compile("^• \\+ (?<amount>\\d+)\\$ \\(bar\\)$");
 
     // payday
-    private static final Pattern PAYDAY_TIME_PATTERN = compile("^- Zeit seit PayDay: (?<minutes>\\d+)/60 Minuten$");
+    private static final Pattern PAYDAY_TIME_PATTERN = compile("^PayDay {9}in (?<minutes>\\d+) Min\\.$");
     private static final Pattern PAYDAY_SALARY_PATTERN = compile("^\\[PayDay] Du bekommst dein Gehalt von (?<money>\\d+)\\$ am PayDay ausgezahlt\\.$");
     private static final Pattern PAYDAY_MINE_SALARY_PATTERN = compile("^\\[PayDay] Du bekommst deine Mine Einnahmen von (?<money>\\d+)\\$ am PayDay ausgezahlt\\.$");
     private static final Pattern PAYDAY_COUNTDOWN_PATTERN = compile("^Info: Du hast in (?<minutes>\\d+) Minuten? deinen PayDay$");
@@ -71,26 +70,24 @@ public class EconomyListener implements IMessageReceiveListener {
     private static final Pattern STOCK_MARKET_SELL_PATTERN = compile("^\\[Aktien] (?<amount>\\d+)x (?<company>.+) verkauft für (?<price>\\d+)\\$\\. \\(Gebühr: (?<fee>\\d+)\\$(, Steuer: (?<tax>\\d+)\\$)?\\) (?<brutto>[+-]\\d+)\\$ Brutto / (?<netto>[+-]\\d+)\\$ Netto$");
 
     // other
-    private static final Pattern ATM_MONEY_AMOUNT_PATTERN = compile("ATM \\d+: (?<moneyAtmAmount>\\d+)\\$/100000\\$");
+    private static final Pattern ATM_MONEY_AMOUNT_PATTERN = compile("^● ʙᴀɴᴋ » Automat #\\d+: (?<moneyAtmAmount>\\d+(?:\\.\\d{3})*)\\$ / 100\\.000\\$$");
     private static final Pattern BUSINESS_CASH_PATTERN = compile("^Kasse: (\\d+)\\$$");
     private static final Pattern EXP_PATTERN = compile("^(?<amount>[+-]\\d+) Exp!( \\(x(?<multiplier>\\d)\\))?$");
-    private static final Pattern MAX_EXP_REACHED_PATTERN = compile("^Du hast die maximale Exp erreicht! Benutze /buylevel um ein Level aufzusteigen\\.$");
     private static final Pattern LOTTO_WIN_PATTERN = compile("^\\[Lotto] Du hast im Lotto gewonnen! \\((?<amount>\\d+)\\$\\)$");
     private static final Pattern BATTLEPASS_REWARD_PATTERN = compile("\\[.+ Pass] \\+(?<amount>\\d+)\\$ erhalten\\.$");
     private static final Pattern MEDIC_DESPAWNED_PATTERN = compile("^Verdammt\\.\\.\\. mein Kopf dröhnt so\\.\\.\\.$");
     private static final Pattern MEDIC_REVIVE_PATTERN = compile("^Du wirst von (?:\\[UC])?(?<playerName>[a-zA-Z0-9_]+) wiederbelebt\\.$");
     private static final Pattern REVIVE_ADMIN_PATTERN = compile("^Du wurdest von \\[UC](?<playerName>[a-zA-Z0-9_]+) wiederbelebt\\.$");
-    private static final Pattern BACK_IN_LIFE_PATTERN = compile("^\\[Friedhof] Du lebst nun wieder\\.$");
-    private static final Pattern LUMBERJACK_SELL_PATTERN = compile("^\\[Holzfäller] Du hast (\\d+x .+|dein ganzes Inventar abgeladen: \\d+ Items|dein Inventar und Rucksack abgeladen: \\d+ Items) für §6(?<amount>\\d+)\\$§a( §6\\(\\+\\d+% Bonus\\))?( verkauft)?\\.$");
+    private static final Pattern BACK_IN_LIFE_PATTERN = compile("^● ꜰʀɪᴇᴅʜᴏꜰ » Du lebst nun wieder\\.$");
+    private static final Pattern LUMBERJACK_SELL_PATTERN = compile("^● ʜᴏʟᴢꜰäʟʟᴇʀ » Du hast (\\d+x .+|dein ganzes Inventar abgeladen: \\d+ Items|dein Inventar und Rucksack abgeladen: \\d+ Items) für §6(?<amount>\\d+)\\$§a( §6\\(\\+\\d+% Bonus\\))?( verkauft)?\\.$");
 
     private long lastMedicReviveAction = 0;
-    private boolean maxExperiencePerLevelReached = false;
 
     @Override
     public boolean onMessageReceive(Component text, String message) {
         Matcher bankStatementMatcher = BANK_STATEMENT_PATTERN.matcher(message);
         if (bankStatementMatcher.find()) {
-            int amount = parseInt(bankStatementMatcher.group("amount"));
+            int amount = parseInt(bankStatementMatcher.group("amount").replace(".", ""));
             configuration.setMoneyBankAmount(amount);
 
             List<String> commands = new ArrayList<>();
@@ -111,7 +108,7 @@ public class EconomyListener implements IMessageReceiveListener {
 
         Matcher bankNewBalancePaydayMatcher = BANK_NEW_BALANCE_PAYDAY_PATTERN.matcher(message);
         if (bankNewBalancePaydayMatcher.find()) {
-            int amount = parseInt(bankNewBalancePaydayMatcher.group("amount"));
+            int amount = parseInt(bankNewBalancePaydayMatcher.group("amountNew").replace(".", ""));
             configuration.setMoneyBankAmount(amount);
             configuration.setMinutesSinceLastPayDay(0);
             configuration.setPredictedPayDaySalary(0);
@@ -121,14 +118,14 @@ public class EconomyListener implements IMessageReceiveListener {
 
         Matcher bankTransferToMatcher = BANK_TRANSFER_TO_PATTERN.matcher(message);
         if (bankTransferToMatcher.find()) {
-            int amount = parseInt(bankTransferToMatcher.group("amount"));
+            int amount = parseInt(bankTransferToMatcher.group("amount").replace(".", ""));
             configuration.setMoneyBankAmount(configuration.getMoneyBankAmount() - amount);
             return true;
         }
 
         Matcher bankTransferGetMatcher = BANK_TRANSFER_GET_PATTERN.matcher(message);
         if (bankTransferGetMatcher.find()) {
-            int amount = parseInt(bankTransferGetMatcher.group("amount"));
+            int amount = parseInt(bankTransferGetMatcher.group("amount").replace(".", ""));
             configuration.setMoneyBankAmount(configuration.getMoneyBankAmount() + amount);
             return true;
         }
@@ -142,21 +139,21 @@ public class EconomyListener implements IMessageReceiveListener {
 
         Matcher bankNewBalanceBankMatcher = BANK_NEW_BALANCE_BANK_PATTERN.matcher(message);
         if (bankNewBalanceBankMatcher.find()) {
-            int amount = parseInt(bankNewBalanceBankMatcher.group("amount"));
+            int amount = parseInt(bankNewBalanceBankMatcher.group("amount").replace(".", ""));
             configuration.setMoneyBankAmount(amount);
             return true;
         }
 
         Matcher bankNewBalanceCashMatcher = BANK_NEW_BALANCE_CASH_PATTERN.matcher(message);
         if (bankNewBalanceCashMatcher.find()) {
-            int amount = parseInt(bankNewBalanceCashMatcher.group("amount"));
+            int amount = parseInt(bankNewBalanceCashMatcher.group("amount").replace(".", ""));
             configuration.setMoneyCashAmount(amount);
             return true;
         }
 
         Matcher bankDepositAtmTooMuchMatcher = BANK_DEPOSIT_ATM_TOO_MUCH_PATTERN.matcher(message);
         if (bankDepositAtmTooMuchMatcher.find()) {
-            int availableAmount = parseInt(bankDepositAtmTooMuchMatcher.group("availableAmount"));
+            int availableAmount = parseInt(bankDepositAtmTooMuchMatcher.group("availableAmount").replace(".", ""));
 
             MutableComponent modified = text.copy()
                     .append(SPACE)
@@ -186,14 +183,14 @@ public class EconomyListener implements IMessageReceiveListener {
 
         Matcher cashGiveMatcher = CASH_GIVE_PATTERN.matcher(message);
         if (cashGiveMatcher.find()) {
-            int amount = parseInt(cashGiveMatcher.group("amount"));
+            int amount = parseInt(cashGiveMatcher.group("amount").replace(".", ""));
             configuration.setMoneyCashAmount(configuration.getMoneyCashAmount() - amount);
             return true;
         }
 
         Matcher cashTakeMatcher = CASH_TAKE_PATTERN.matcher(message);
         if (cashTakeMatcher.find()) {
-            int amount = parseInt(cashTakeMatcher.group("amount"));
+            int amount = parseInt(cashTakeMatcher.group("amount").replace(".", ""));
             configuration.setMoneyCashAmount(configuration.getMoneyCashAmount() + amount);
             return true;
         }
@@ -224,7 +221,7 @@ public class EconomyListener implements IMessageReceiveListener {
 
         Matcher cashToBankMatcher = CASH_TO_BANK_PATTERN.matcher(message);
         if (cashToBankMatcher.find()) {
-            int amount = parseInt(cashToBankMatcher.group("amount"));
+            int amount = parseInt(cashToBankMatcher.group("amount").replace(".", ""));
             configuration.setMoneyCashAmount(configuration.getMoneyCashAmount() - amount);
             configuration.setMoneyBankAmount(configuration.getMoneyBankAmount() + amount);
             return true;
@@ -232,7 +229,7 @@ public class EconomyListener implements IMessageReceiveListener {
 
         Matcher cashFromBankMatcher = CASH_FROM_BANK_PATTERN.matcher(message);
         if (cashFromBankMatcher.find()) {
-            int amount = parseInt(cashFromBankMatcher.group("amount"));
+            int amount = parseInt(cashFromBankMatcher.group("amount").replace(".", ""));
             configuration.setMoneyCashAmount(configuration.getMoneyCashAmount() + amount);
             configuration.setMoneyBankAmount(configuration.getMoneyBankAmount() - amount);
             return true;
@@ -261,7 +258,7 @@ public class EconomyListener implements IMessageReceiveListener {
 
         Matcher cashStatsMatcher = CASH_STATS_PATTERN.matcher(message);
         if (cashStatsMatcher.find()) {
-            int amount = parseInt(cashStatsMatcher.group("amount"));
+            int amount = parseInt(cashStatsMatcher.group("amount").replace(".", ""));
             configuration.setMoneyCashAmount(amount);
             return true;
         }
@@ -275,8 +272,8 @@ public class EconomyListener implements IMessageReceiveListener {
 
         Matcher paydayTimeMatcher = PAYDAY_TIME_PATTERN.matcher(message);
         if (paydayTimeMatcher.find()) {
-            int minutesSinceLastPayDay = parseInt(paydayTimeMatcher.group("minutes"));
-            configuration.setMinutesSinceLastPayDay(minutesSinceLastPayDay);
+            int minutesToNextPayDay = parseInt(paydayTimeMatcher.group("minutes"));
+            configuration.setMinutesSinceLastPayDay(60 - minutesToNextPayDay);
             return true;
         }
 
@@ -334,7 +331,7 @@ public class EconomyListener implements IMessageReceiveListener {
 
         Matcher moneyAtmAmountMatcher = ATM_MONEY_AMOUNT_PATTERN.matcher(message);
         if (moneyAtmAmountMatcher.find()) {
-            int moneyAtmAmount = parseInt(moneyAtmAmountMatcher.group("moneyAtmAmount"));
+            int moneyAtmAmount = parseInt(moneyAtmAmountMatcher.group("moneyAtmAmount").replace(".", ""));
             storage.setMoneyAtmAmount(moneyAtmAmount);
             return true;
         }
@@ -361,26 +358,7 @@ public class EconomyListener implements IMessageReceiveListener {
             int multiplier = ofNullable(multiplierString).map(Integer::parseInt).orElse(1);
 
             configuration.addPredictedPayDayExp(amount * multiplier);
-
-            if (this.maxExperiencePerLevelReached) {
-                MutableComponent modifiedMessage = text.copy()
-                        .append(SPACE)
-                        .append(literal("↑").withStyle(style -> style
-                                .withHoverEvent(new HoverEvent.ShowText(literal("Du hast die maximale Exp erreicht! Benutze /buylevel um ein Level aufzusteigen.").withColor(RED)))
-                                .withColor(RED)
-                                .withBold(true)));
-                player.sendSystemMessage(modifiedMessage);
-                return false;
-            }
-
             return true;
-        }
-
-        Matcher maxExpReachedMatcher = MAX_EXP_REACHED_PATTERN.matcher(message);
-        if (maxExpReachedMatcher.find()) {
-            boolean sendNotification = !this.maxExperiencePerLevelReached;
-            this.maxExperiencePerLevelReached = true;
-            return sendNotification; // notify only first time, after that hide message
         }
 
         Matcher lottoWinMatcher = LOTTO_WIN_PATTERN.matcher(message);
