@@ -221,7 +221,7 @@ public abstract class AbstractContainerScreenMixin<T extends AbstractContainerMe
                 .map(ClientTooltipComponent::create)
                 .toList();
 
-        graphics.tooltip(this.minecraft.font, legendClientTooltipComponents, this.leftPos + this.imageWidth + 2, this.topPos, new CompanyShareTooltipPositioner(), null);
+        graphics.tooltip(this.minecraft.font, legendClientTooltipComponents, this.leftPos + this.imageWidth + 2, this.topPos, new CompanyShareTooltipPositioner(), null, false);
     }
 
     @Unique
