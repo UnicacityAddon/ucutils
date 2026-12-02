@@ -1,10 +1,9 @@
 {
   "required": true,
   "package": "de.rettichlp.ucutils.mixin",
-  "compatibilityLevel": "JAVA_21",
+  "compatibilityLevel": "JAVA_25",
   "mixins": [
     "EntityMixin",
-    "ItemStackMixin",
     "MinecartMixin"
   ],
   "injectors": {
@@ -25,7 +24,7 @@
     "HudMixin",
     "ItemEntityRendererMixin",
     "KeyboardHandlerMixin",
-    "LocalPlayerMixin",
+    "MultiPlayerGameModeMixin",
     "PauseScreenMixin",
     "PlayerTabOverlayMixin",
     "SoundManagerMixin"

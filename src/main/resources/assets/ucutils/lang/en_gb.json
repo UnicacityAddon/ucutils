@@ -90,8 +90,6 @@
   "ucutils.options.atm_information.value.g_bank.tooltip": "Shows your group bank balance",
   "ucutils.options.atm_information.value.both.name": "Faction + Group",
   "ucutils.options.atm_information.value.both.tooltip": "Shows both your faction and group bank balances",
-  "ucutils.options.hydration.name": "Hydration display",
-  "ucutils.options.hydration.tooltip": "Displays your hydration above your hunger bar",
   "ucutils.options.auto_trash_can.name": "Auto trash can",
   "ucutils.options.auto_trash_can.tooltip": "Automatically collects items from trash cans",
   "ucutils.options.highlight_corpses.name": "Highlight corpses",

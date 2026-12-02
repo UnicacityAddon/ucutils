@@ -97,10 +97,6 @@ public class Storage {
 
     @Getter
     @Setter
-    private double hydration = -1.0;
-
-    @Getter
-    @Setter
     private long joinTimestamp = 0;
 
     @Getter
@@ -173,8 +169,6 @@ public class Storage {
         LOGGER.info("currentJob: {}", this.currentJob);
         // dead
         LOGGER.info("dead: {}", this.dead);
-        // hydration
-        LOGGER.info("hydration: {}", this.hydration);
         // joinTimestamp
         LOGGER.info("joinTimestamp: {}", this.joinTimestamp);
         // medicStatus

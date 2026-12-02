@@ -5,7 +5,6 @@ import de.rettichlp.ucutils.common.registry.UCUtilsListener;
 import de.rettichlp.ucutils.listener.IMessageReceiveListener;
 import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.HoverEvent;
 
 import java.io.IOException;
 import java.util.List;
@@ -19,7 +18,6 @@ import static de.rettichlp.ucutils.UCUtils.player;
 import static de.rettichlp.ucutils.UCUtils.storage;
 import static de.rettichlp.ucutils.common.models.ShutdownReason.CEMETERY;
 import static de.rettichlp.ucutils.common.models.ShutdownReason.JAIL;
-import static java.lang.Double.parseDouble;
 import static java.lang.Integer.parseInt;
 import static java.lang.Runtime.getRuntime;
 import static java.lang.System.getProperty;
@@ -42,17 +40,13 @@ public class PlayerListener implements IMessageReceiveListener {
     private static final Pattern DEAD_AREVIVE_PATTERN = compile("^Du wurdest von (?:\\[UC])?(?<playerName>[a-zA-Z0-9_]+) wiederbelebt\\.$");
 
     // health
-    private static final Pattern HEALTH_HEADER_PATTERN = compile("^=== Zustand von (?:\\[UC])?(?<playerName>[a-zA-Z0-9_]+) ===$");
-    private static final Pattern HEALTH_ENTRY_PATTERN = compile("^§.» (?<type>Gesundheit|Blut §.\\[§..+§.]|Hunger|Durst|Fett|Muskeln|Sucht)§.: §.((§.)?#)+$");
-    private static final Pattern HEALTH_ENTRY_HOVER_PATTERN = compile("^§.(?<value>\\d+(\\.\\d+)?)§./§.20\\.0$");
-    private static final Pattern HOUSE_DRINK_PATTERN = compile("^\\[Küche] Du hast etwas getrunken\\.$");
 
     // jail
     private static final Pattern JAIL_PATTERN = compile("^\\[Gefängnis] Du bist nun für (?<minutes>\\d+) Minuten im Gefängnis\\.$");
     private static final Pattern JAIL_UNJAIL_PATTERN = compile("^\\[Gefängnis] Du bist nun wieder frei!$");
 
     // premium
-    private static final Pattern PREMIUM_PATTERN = compile("^\\[Premium] Dein Premium Account ist noch .+ aktiv\\.$");
+    private static final Pattern PREMIUM_PATTERN = compile("^▸ Shop & Premium » Dein Premium Account ist noc… \\[Details]$");
 
     // requests
     private static final Pattern ACCEPT_PATTERN = compile("^\\[Deal] (?:\\[UC])?(?<playerName>[a-zA-Z0-9_]+) hat den Deal angenommen\\.$");
@@ -71,38 +65,6 @@ public class PlayerListener implements IMessageReceiveListener {
             storage.setDead(true);
             configuration.setMoneyCashAmount(0);
             return true;
-        }
-
-        Matcher healthHeaderMatcher = HEALTH_HEADER_PATTERN.matcher(message);
-        if (healthHeaderMatcher.find()) {
-            return commandService.showCommandOutputMessage("health");
-        }
-
-        Matcher healthEntryMatcher = HEALTH_ENTRY_PATTERN.matcher(message);
-        if (healthEntryMatcher.find()) {
-            if (!healthEntryMatcher.group("type").contains("Durst")) {
-                return commandService.showCommandOutputMessage("health");
-            }
-
-            text.getSiblings().stream()
-                    .map(sibling -> sibling.getStyle().getHoverEvent())
-                    .filter(hoverEvent -> hoverEvent instanceof HoverEvent.ShowText)
-                    .map(hoverEvent -> ((HoverEvent.ShowText) hoverEvent).value().getString())
-                    .findFirst()
-                    .ifPresent(hoverString -> {
-                        Matcher healthEntryHoverMatcher = HEALTH_ENTRY_HOVER_PATTERN.matcher(hoverString);
-                        if (healthEntryHoverMatcher.find()) {
-                            storage.setHydration(parseDouble(healthEntryHoverMatcher.group("value")));
-                        }
-                    });
-
-            return commandService.showCommandOutputMessage("health");
-        }
-
-        Matcher houseDrinkMatcher = HOUSE_DRINK_PATTERN.matcher(message);
-        if (houseDrinkMatcher.find()) {
-            commandService.sendCommandWithHiddenOutput("health");
-            return commandService.showCommandOutputMessage("health");
         }
 
         Matcher jailMatcher = JAIL_PATTERN.matcher(message);
