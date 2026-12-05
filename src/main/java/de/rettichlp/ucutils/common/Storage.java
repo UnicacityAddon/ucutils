@@ -1,6 +1,7 @@
 package de.rettichlp.ucutils.common;
 
 import de.rettichlp.ucutils.common.models.Countdown;
+import de.rettichlp.ucutils.common.models.DetentionCase;
 import de.rettichlp.ucutils.common.models.Faction;
 import de.rettichlp.ucutils.common.models.FactionEntry;
 import de.rettichlp.ucutils.common.models.FactionMember;
@@ -38,6 +39,9 @@ public class Storage {
 
     @Getter
     private final List<Countdown> countdowns = new ArrayList<>();
+
+    @Getter
+    private final List<DetentionCase> detentionCases = new ArrayList<>();
 
     @Getter
     private final Set<FactionEntry> factionEntries = new HashSet<>();
@@ -149,6 +153,8 @@ public class Storage {
         LOGGER.info("countdowns[{}]: {}", this.countdowns.size(), this.countdowns);
         // dealerPosition
         LOGGER.info("dealerPosition: {}", this.dealerPosition);
+        // detentionCases
+        LOGGER.info("detentionCases[{}]: {}", this.detentionCases.size(), this.detentionCases);
         // factionEntries
         this.factionEntries.forEach(factionEntry -> LOGGER.info("factionEntries[{}:{}]: {}", factionEntry.faction(), factionEntry.members().size(), factionEntry.members()));
         // medicBandageCooldowns
