@@ -1,5 +1,6 @@
 package de.rettichlp.ucutils.mixin;
 
+import de.rettichlp.ucutils.common.models.DetentionCase;
 import de.rettichlp.ucutils.common.models.StockMarketEntry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -13,6 +14,7 @@ import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemLore;
 import org.joml.Vector2i;
@@ -28,6 +30,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.awt.Color;
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -59,10 +63,12 @@ import static net.minecraft.network.chat.TextColor.GREEN;
 import static net.minecraft.network.chat.TextColor.RED;
 import static net.minecraft.network.chat.TextColor.YELLOW;
 import static net.minecraft.world.inventory.ContainerInput.PICKUP;
+import static net.minecraft.world.item.Items.DYE;
 import static net.minecraft.world.item.Items.FERN;
 import static net.minecraft.world.item.Items.HONEYCOMB;
 import static net.minecraft.world.item.Items.PLAYER_HEAD;
 import static net.minecraft.world.item.Items.QUARTZ;
+import static net.minecraft.world.item.Items.SPECTRAL_ARROW;
 import static net.minecraft.world.item.Items.SUGAR;
 
 @Mixin(AbstractContainerScreen.class)
@@ -83,6 +89,9 @@ public abstract class AbstractContainerScreenMixin<T extends AbstractContainerMe
 
     @Unique
     private static final Pattern PERSON_PATTERN = compile("Person: (?:\\[UC])?(?<playerName>[a-zA-Z0-9_]+)");
+
+    @Unique
+    private static final Pattern PAGE_ARROW_PATTERN = compile("ꜱᴇɪᴛᴇ (?<page>\\d+)");
 
     protected AbstractContainerScreenMixin(Component title) {
         super(title);
@@ -127,6 +136,11 @@ public abstract class AbstractContainerScreenMixin<T extends AbstractContainerMe
                 }
             }
             case "Durchsuchung" -> extractTrunkHighlight(graphics, mouseX, mouseY, a);
+            case "ᴅᴏᴊ - ɴᴇᴜᴇ ʜᴀꜰᴛꜰäʟʟᴇ" -> {
+                if (storage.isUnicaCity()) {
+                    readDetentionCases();
+                }
+            }
             default -> {
                 if (commandService.isSuperUser() && player.isShiftKeyDown()) {
                     LOGGER.info("Screen opened: {}", title);
@@ -292,6 +306,44 @@ public abstract class AbstractContainerScreenMixin<T extends AbstractContainerMe
                 .filter(slot -> slot.getItem().getHoverName().getString().equals(itemName))
                 .findFirst()
                 .ifPresent(slot -> gameMode.handleContainerInput(getMenu().containerId, slot.index, 0, PICKUP, player));
+    }
+
+    @Unique
+    private void readDetentionCases() {
+        Collection<DetentionCase> detentionCases = new ArrayList<>();
+        int page = getPage();
+        for (Slot slot : getMenu().slots) {
+            ItemStack itemStack = slot.getItem();
+            ItemLore itemLore = itemStack.get(LORE);
+            if (itemLore == null) {
+                continue;
+            }
+
+            for (Component line : itemLore.lines()) {
+                Matcher matcher = PERSON_PATTERN.matcher(line.getString());
+                if (matcher.find()) {
+                    DyeColor dyeColor = itemStack.is(DYE.orange()) ? DyeColor.ORANGE : DyeColor.YELLOW;
+                    detentionCases.add(new DetentionCase(matcher.group("playerName"), dyeColor, page));
+                    break;
+                }
+            }
+        }
+
+        boolean hasNextPage = getMenu().slots.get(53).getItem().is(SPECTRAL_ARROW);
+        storage.getDetentionCases().removeIf(detentionCase -> detentionCase.page() == page || (!hasNextPage && detentionCase.page() > page));
+        storage.getDetentionCases().addAll(detentionCases);
+    }
+
+    @Unique
+    private int getPage() {
+        // get item bottom left of top inventory
+        ItemStack itemStack = getMenu().slots.get(45).getItem();
+        if (itemStack.isEmpty()) {
+            return 1;
+        }
+
+        Matcher matcher = PAGE_ARROW_PATTERN.matcher(itemStack.getHoverName().getString());
+        return matcher.find() ? parseInt(matcher.group("page")) + 1 : 1;
     }
 
     private static class CompanyShareTooltipPositioner implements ClientTooltipPositioner {
