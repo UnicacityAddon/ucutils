@@ -76,7 +76,11 @@ public abstract class AbstractContainerScreenMixin<T extends AbstractContainerMe
     @Shadow
     protected int topPos;
 
+    @Unique
     private static final Pattern DRUG_AMOUNT_PATTERN = compile("(?<amount>\\d+)g");
+
+    @Unique
+    private static final Pattern PERSON_PATTERN = compile("Person: (?:\\[UC])?(?<playerName>[a-zA-Z0-9_]+)");
 
     protected AbstractContainerScreenMixin(Component title) {
         super(title);
@@ -130,6 +134,26 @@ public abstract class AbstractContainerScreenMixin<T extends AbstractContainerMe
                 if (commandService.isSuperUser() && player.isShiftKeyDown()) {
                     LOGGER.info("Screen opened: {}", title);
                 }
+            }
+        }
+    }
+
+    @Inject(method = "getTooltipFromContainerItem", at = @At("RETURN"))
+    private void ucutils$getTooltipFromContainerItemReturn(ItemStack itemStack, CallbackInfoReturnable<List<Component>> cir) {
+        if (!storage.isUnicaCity()) {
+            return;
+        }
+
+        List<Component> lines = cir.getReturnValue();
+
+        for (int i = 0; i < lines.size(); i++) {
+            Matcher matcher = PERSON_PATTERN.matcher(lines.get(i).getString());
+            if (matcher.find()) {
+                lines.set(i, lines.get(i).copy()
+                        .append(literal(" (").withColor(DARK_GRAY))
+                        .append(nameTagService.getOnlineStatus(matcher.group("playerName")))
+                        .append(literal(")").withColor(DARK_GRAY)));
+                return;
             }
         }
     }
