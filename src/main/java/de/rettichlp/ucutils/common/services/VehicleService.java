@@ -1,9 +1,12 @@
 package de.rettichlp.ucutils.common.services;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.dialog.DialogScreen;
+import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Display.ItemDisplay;
 import net.minecraft.world.entity.Entity;
@@ -14,22 +17,30 @@ import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.CopyOnWriteArrayList;
 
+import static de.rettichlp.ucutils.UCUtils.LOGGER;
 import static de.rettichlp.ucutils.UCUtils.messageService;
 import static de.rettichlp.ucutils.UCUtils.player;
+import static de.rettichlp.ucutils.UCUtils.utilService;
+import static java.lang.System.currentTimeMillis;
 import static java.util.Comparator.comparingDouble;
+import static java.util.List.copyOf;
 import static java.util.Optional.empty;
 import static java.util.Optional.ofNullable;
+import static net.minecraft.core.BlockPos.ZERO;
+import static net.minecraft.core.Direction.DOWN;
 import static net.minecraft.core.component.DataComponents.CUSTOM_DATA;
 import static net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA;
 import static net.minecraft.core.component.DataComponents.ITEM_MODEL;
 import static net.minecraft.network.chat.Component.literal;
 import static net.minecraft.network.chat.TextColor.AQUA;
+import static net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action.SWAP_ITEM_WITH_OFFHAND;
 import static net.minecraft.world.entity.EquipmentSlot.HEAD;
 
 public class VehicleService {
@@ -75,6 +86,75 @@ public class VehicleService {
                 .filter(identifier -> identifier.getNamespace().equals("nexo") && identifier.getPath().startsWith("uc_car_"))
                 .map(Identifier::getPath)
                 .findFirst();
+    }
+
+    /**
+     * Presses the offhand key, which opens the car menu dialog. As soon as the dialog is open, the buttons with the
+     * given hover titles are clicked and the dialog is closed.
+     *
+     * @param buttonHoverTitles the hover titles of the buttons to click, in order
+     */
+    public void openCarMenuAndClick(Collection<String> buttonHoverTitles) {
+        ClientPacketListener connection = Minecraft.getInstance().getConnection();
+        if (connection == null) {
+            return;
+        }
+
+        // starting to ride can be reported more than once, but the menu must only be opened once
+        if (currentTimeMillis() - this.lastCarMenuRequest < 3000) {
+            return;
+        }
+
+        this.lastCarMenuRequest = currentTimeMillis();
+        this.pendingCarMenuButtons.clear();
+        this.pendingCarMenuButtons.addAll(buttonHoverTitles);
+
+        connection.send(new ServerboundPlayerActionPacket(SWAP_ITEM_WITH_OFFHAND, ZERO, DOWN));
+
+        // give up if the menu does not open
+        utilService.delayedAction(this.pendingCarMenuButtons::clear, 3000);
+    }
+
+    /**
+     * Remembers the car menu that was opened last and clicks the pending buttons shortly after, so a menu that is
+     * replaced by another one in the meantime does not break the click.
+     *
+     * @param screen the opened car menu screen
+     * @param clickEventsByHoverTitle the click events of the clickable texts of the menu by their hover titles
+     */
+    public void handleCarMenuOpened(DialogScreen<?> screen, Map<String, ClickEvent> clickEventsByHoverTitle) {
+        this.latestCarMenuScreen = screen;
+        this.latestCarMenuClickEvents = clickEventsByHoverTitle;
+
+        if (!this.pendingCarMenuButtons.isEmpty()) {
+            utilService.delayedAction(() -> {
+                List<String> buttonHoverTitles = copyOf(this.pendingCarMenuButtons);
+                if (buttonHoverTitles.isEmpty()) {
+                    return;
+                }
+
+                DialogScreen<?> dialogScreen = this.latestCarMenuScreen;
+                if (dialogScreen == null || Minecraft.getInstance().gui.screen() != dialogScreen) {
+                    LOGGER.debug("[dialog] car menu is not open (anymore), cannot click {}", buttonHoverTitles);
+                    return;
+                }
+
+                this.pendingCarMenuButtons.clear();
+
+                buttonHoverTitles.forEach(buttonHoverTitle -> {
+                    ClickEvent clickEvent = this.latestCarMenuClickEvents.get(buttonHoverTitle);
+                    if (clickEvent == null) {
+                        LOGGER.debug("[dialog] button '{}' not available, skipping", buttonHoverTitle);
+                        return;
+                    }
+
+                    LOGGER.debug("[dialog] click '{}'", buttonHoverTitle);
+                    dialogScreen.runAction(Optional.of(clickEvent));
+                });
+
+                dialogScreen.onClose();
+            }, 150);
+        }
     }
 
     /**
