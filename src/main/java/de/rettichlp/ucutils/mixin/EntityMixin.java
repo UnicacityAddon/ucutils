@@ -9,11 +9,15 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
+import static de.rettichlp.ucutils.UCUtils.configuration;
 import static de.rettichlp.ucutils.UCUtils.player;
 import static de.rettichlp.ucutils.UCUtils.storage;
 import static de.rettichlp.ucutils.UCUtils.vehicleService;
+import static de.rettichlp.ucutils.common.services.VehicleService.CAR_MENU_START_BUTTON;
 
 @Mixin(Entity.class)
 public abstract class EntityMixin {
@@ -56,5 +60,15 @@ public abstract class EntityMixin {
         }
 
         storage.setLastCarRootEntity(entityToRide);
+
+        List<String> carMenuButtonsToClick = new ArrayList<>();
+
+        if (configuration.getOptions().car().automatedStart()) {
+            carMenuButtonsToClick.add(CAR_MENU_START_BUTTON);
+        }
+
+        if (!carMenuButtonsToClick.isEmpty()) {
+            vehicleService.openCarMenuAndClick(carMenuButtonsToClick);
+        }
     }
 }
