@@ -18,6 +18,7 @@ import static de.rettichlp.ucutils.UCUtils.player;
 import static de.rettichlp.ucutils.UCUtils.storage;
 import static de.rettichlp.ucutils.UCUtils.utilService;
 import static de.rettichlp.ucutils.UCUtils.vehicleService;
+import static de.rettichlp.ucutils.common.services.VehicleService.CAR_MENU_LOCK_BUTTON;
 import static de.rettichlp.ucutils.common.services.VehicleService.CAR_MENU_START_BUTTON;
 
 @Mixin(Entity.class)
@@ -68,6 +69,11 @@ public abstract class EntityMixin {
 
         if (configuration.getOptions().car().automatedStart()) {
             carMenuButtonsToClick.add(CAR_MENU_START_BUTTON);
+        }
+
+        // lock the car if not already locked
+        if (!storage.isCarLocked() && configuration.getOptions().car().automatedLock()) {
+            carMenuButtonsToClick.add(CAR_MENU_LOCK_BUTTON);
         }
 
         if (!carMenuButtonsToClick.isEmpty()) {
