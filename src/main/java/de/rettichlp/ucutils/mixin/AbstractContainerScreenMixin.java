@@ -100,11 +100,6 @@ public abstract class AbstractContainerScreenMixin<T extends AbstractContainerMe
 
         switch (getTitle().getString()) {
             case "ʟᴀɢᴇʀ" -> extractMedicStorageButton(graphics, mouseX, mouseY, a);
-            case "ᴄᴀʀᴄᴏɴᴛʀᴏʟ" -> {
-                if (configuration.getOptions().car().fastLock() && !storage.isPremium()) {
-                    gameMode.handleContainerInput(getMenu().containerId, 0, 0, PICKUP, player);
-                }
-            }
             case "ᴀᴋᴛɪᴇɴᴍᴀʀᴋᴛ", "Handy-Aktien" -> {
                 storage.setStockMarketCommandRunning(false);
                 extractStockMarketHighlight(graphics, mouseX, mouseY, a);

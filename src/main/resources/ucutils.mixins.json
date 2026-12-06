@@ -3,8 +3,7 @@
   "package": "de.rettichlp.ucutils.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
-    "EntityMixin",
-    "MinecartMixin"
+    "EntityMixin"
   ],
   "injectors": {
     "defaultRequire": 1

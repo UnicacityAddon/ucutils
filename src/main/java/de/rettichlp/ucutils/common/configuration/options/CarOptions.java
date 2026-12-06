@@ -10,9 +10,7 @@ import lombok.experimental.Accessors;
 public class CarOptions {
 
     private boolean fastFind = true;
-    private boolean fastLock = true;
     private boolean highlight = true;
     private boolean automatedLock = true;
     private boolean automatedStart = true;
-    private boolean automatedCheckKfz = true;
 }
