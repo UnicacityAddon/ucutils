@@ -130,6 +130,34 @@ public class VehicleService {
         }
     }
 
+    /**
+     * Prints everything that could identify the vehicle of the player (entity types, names, tags, models) into the chat.
+     */
+    public void printCurrentVehicle() {
+        Optional<Entity> rootVehicleOptional = getCurrentRootVehicle();
+        if (rootVehicleOptional.isEmpty()) {
+            messageService.sendModMessage("Du sitzt in keinem Fahrzeug.", false);
+            return;
+        }
+
+        List<String> lines = new ArrayList<>();
+        boolean isInCar = getCurrentVehicle().filter(vehicle -> isCarEntity(vehicle) || findCarOfSeat(vehicle).isPresent()).isPresent();
+        lines.add("isInCar: " + isInCar);
+        boolean isDriver = getCurrentVehicle().filter(this::isCarEntity).isPresent();
+        lines.add("isDriver: " + isDriver);
+        lines.add("carModelId: " + getCurrentVehicle().flatMap(this::findCarOfSeat).flatMap(this::getCarModelId).orElse("-"));
+
+        Entity vehicle = player.getVehicle();
+        lines.add("vehicle: " + describeEntity(vehicle));
+
+        Entity rootVehicle = rootVehicleOptional.get();
+        lines.add("rootVehicle: " + describeEntity(rootVehicle));
+
+        collectPassengers(rootVehicle, 1, lines);
+
+        lines.forEach(line -> messageService.sendModMessage(line, false));
+    }
+
     private void clickNextPendingCarMenuButton() {
         if (this.pendingCarMenuButtons.isEmpty()) {
             return;
@@ -168,34 +196,6 @@ public class VehicleService {
 
         // nothing left to click
         dialogScreen.onClose();
-    }
-
-    /**
-     * Prints everything that could identify the vehicle of the player (entity types, names, tags, models) into the chat.
-     */
-    public void printCurrentVehicle() {
-        Optional<Entity> rootVehicleOptional = getCurrentRootVehicle();
-        if (rootVehicleOptional.isEmpty()) {
-            messageService.sendModMessage("Du sitzt in keinem Fahrzeug.", false);
-            return;
-        }
-
-        List<String> lines = new ArrayList<>();
-        boolean isInCar = getCurrentVehicle().filter(vehicle -> isCarEntity(vehicle) || findCarOfSeat(vehicle).isPresent()).isPresent();
-        lines.add("isInCar: " + isInCar);
-        boolean isDriver = getCurrentVehicle().filter(this::isCarEntity).isPresent();
-        lines.add("isDriver: " + isDriver);
-        lines.add("carModelId: " + getCurrentVehicle().flatMap(this::findCarOfSeat).flatMap(this::getCarModelId).orElse("-"));
-
-        Entity vehicle = player.getVehicle();
-        lines.add("vehicle: " + describeEntity(vehicle));
-
-        Entity rootVehicle = rootVehicleOptional.get();
-        lines.add("rootVehicle: " + describeEntity(rootVehicle));
-
-        collectPassengers(rootVehicle, 1, lines);
-
-        lines.forEach(line -> messageService.sendModMessage(line, false));
     }
 
     /**

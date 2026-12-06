@@ -22,8 +22,8 @@ import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.player.LocalPlayer;
 import org.slf4j.Logger;
 
-import static com.mojang.blaze3d.platform.InputConstants.UNKNOWN;
 import static com.mojang.blaze3d.platform.InputConstants.Type.KEYBOARD;
+import static com.mojang.blaze3d.platform.InputConstants.UNKNOWN;
 import static java.lang.Boolean.getBoolean;
 import static java.lang.System.currentTimeMillis;
 import static java.util.Objects.isNull;
