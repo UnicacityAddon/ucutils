@@ -19,6 +19,7 @@ import static de.rettichlp.ucutils.UCUtils.player;
 import static de.rettichlp.ucutils.UCUtils.storage;
 import static de.rettichlp.ucutils.UCUtils.syncService;
 import static de.rettichlp.ucutils.UCUtils.utilService;
+import static de.rettichlp.ucutils.UCUtils.vehicleService;
 import static java.net.URI.create;
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal;
 import static net.minecraft.network.chat.CommonComponents.SPACE;
@@ -33,8 +34,18 @@ public class ModCommand extends CommandBase {
     @Override
     public LiteralArgumentBuilder<FabricClientCommandSource> execute(@NotNull LiteralArgumentBuilder<FabricClientCommandSource> node) {
         return node
+                .then(literal("storage")
+                        .executes(_ -> {
+                            storage.print();
+                            return 1;
+                        }))
+                .then(literal("vehicle")
+                        .executes(_ -> {
+                            vehicleService.printCurrentVehicle();
+                            return 1;
+                        }))
                 .then(literal("sync")
-                        .executes(context -> {
+                        .executes(_ -> {
                             syncService.syncFactionMembers();
                             syncService.syncTeamMembers();
                             syncService.checkForUpdates();
@@ -80,9 +91,6 @@ public class ModCommand extends CommandBase {
                             .append(Component.literal(contributors).withColor(WHITE)), false);
 
                     player.sendSystemMessage(empty());
-
-                    storage.print();
-
                     return 1;
                 });
     }
