@@ -24,7 +24,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.CopyOnWriteArrayList;
 
-import static de.rettichlp.ucutils.UCUtils.LOGGER;
 import static de.rettichlp.ucutils.UCUtils.messageService;
 import static de.rettichlp.ucutils.UCUtils.player;
 import static de.rettichlp.ucutils.UCUtils.storage;
@@ -138,7 +137,6 @@ public class VehicleService {
 
         DialogScreen<?> dialogScreen = this.latestCarMenuScreen;
         if (dialogScreen == null || Minecraft.getInstance().gui.screen() != dialogScreen) {
-            LOGGER.debug("[dialog] car menu is not open (anymore), cannot click {}", this.pendingCarMenuButtons);
             return;
         }
 
@@ -147,18 +145,15 @@ public class VehicleService {
 
             // the lock state was read from the menu
             if (buttonHoverTitle.equals(CAR_MENU_LOCK_BUTTON) && storage.isCarLocked()) {
-                LOGGER.debug("[dialog] car is already locked, skipping '{}'", buttonHoverTitle);
                 continue;
             }
 
             ClickEvent clickEvent = this.latestCarMenuClickEvents.get(buttonHoverTitle);
             if (clickEvent == null) {
-                LOGGER.debug("[dialog] button '{}' not available, skipping", buttonHoverTitle);
                 continue;
             }
 
             // only one button per menu, because the server replaces the menu after every action
-            LOGGER.debug("[dialog] click '{}'", buttonHoverTitle);
             dialogScreen.runAction(Optional.of(clickEvent));
 
             if (this.pendingCarMenuButtons.isEmpty()) {

@@ -21,7 +21,6 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
 
-import static de.rettichlp.ucutils.UCUtils.LOGGER;
 import static de.rettichlp.ucutils.UCUtils.storage;
 import static de.rettichlp.ucutils.UCUtils.vehicleService;
 import static net.minecraft.network.chat.Style.EMPTY;
@@ -39,8 +38,6 @@ public abstract class DialogScreenMixin {
             return;
         }
 
-        LOGGER.debug("[dialog] type={}", this.dialog.getClass().getSimpleName());
-
         // clickable text components inside the body (used by dialogs that draw their own buttons with textures)
         Map<String, ClickEvent> clickEventsByHoverTitle = new LinkedHashMap<>();
         Collection<String> plainTexts = new ArrayList<>();
@@ -56,11 +53,6 @@ public abstract class DialogScreenMixin {
                     }
                     return Optional.empty();
                 }, EMPTY));
-
-        LOGGER.debug("[dialog] texts {}", plainTexts);
-
-        clickEventsByHoverTitle.forEach((hoverTitle, clickEvent) ->
-                LOGGER.debug("[dialog] clickable '{}' -> {}", hoverTitle, clickEvent));
 
         // let the car logic click its buttons if this is the car menu
         boolean carMenu = clickEventsByHoverTitle.containsKey("Motor an") || clickEventsByHoverTitle.containsKey("Motor aus");

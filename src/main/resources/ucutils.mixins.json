@@ -17,7 +17,6 @@
     "ClientPacketListenerMixin",
     "ClientPlayNetworkHandlerMixin",
     "ArmorStandRendererMixin",
-    "DialogControlSetMixin",
     "DialogScreenMixin",
     "EntityHitboxDebugRendererMixin",
     "EntityRendererMixin",
