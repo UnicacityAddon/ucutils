@@ -15,6 +15,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -41,16 +43,21 @@ public abstract class DialogScreenMixin {
 
         // clickable text components inside the body (used by dialogs that draw their own buttons with textures)
         Map<String, ClickEvent> clickEventsByHoverTitle = new LinkedHashMap<>();
+        Collection<String> plainTexts = new ArrayList<>();
         this.dialog.common().body().stream()
                 .filter(PlainMessage.class::isInstance)
                 .map(PlainMessage.class::cast)
-                .forEach(plainMessage -> plainMessage.contents().visit((style, _) -> {
+                .forEach(plainMessage -> plainMessage.contents().visit((style, text) -> {
                     ClickEvent clickEvent = style.getClickEvent();
                     if (clickEvent != null) {
                         clickEventsByHoverTitle.putIfAbsent(getHoverTitle(style), clickEvent);
+                    } else if (text.codePoints().anyMatch(Character::isLetter)) {
+                        plainTexts.add(text);
                     }
                     return Optional.empty();
                 }, EMPTY));
+
+        LOGGER.debug("[dialog] texts {}", plainTexts);
 
         clickEventsByHoverTitle.forEach((hoverTitle, clickEvent) ->
                 LOGGER.debug("[dialog] clickable '{}' -> {}", hoverTitle, clickEvent));
@@ -58,6 +65,12 @@ public abstract class DialogScreenMixin {
         // let the car logic click its buttons if this is the car menu
         boolean carMenu = clickEventsByHoverTitle.containsKey("Motor an") || clickEventsByHoverTitle.containsKey("Motor aus");
         if (carMenu) {
+            // the status line of the menu ("Motor aus | Off..") contains whether the car is open, text is cut by the server
+            plainTexts.stream()
+                    .filter(plainText -> plainText.startsWith("Motor"))
+                    .findFirst()
+                    .ifPresent(statusText -> storage.setCarLocked(!statusText.contains("Off")));
+
             vehicleService.handleCarMenuOpened((DialogScreen<?>) (Object) this, clickEventsByHoverTitle);
         }
     }

@@ -67,13 +67,14 @@ public abstract class EntityMixin {
 
         List<String> carMenuButtonsToClick = new ArrayList<>();
 
-        if (configuration.getOptions().car().automatedStart()) {
-            carMenuButtonsToClick.add(CAR_MENU_START_BUTTON);
+        // lock the car
+        if (configuration.getOptions().car().automatedLock()) {
+            carMenuButtonsToClick.add(CAR_MENU_LOCK_BUTTON);
         }
 
-        // lock the car if not already locked
-        if (!storage.isCarLocked() && configuration.getOptions().car().automatedLock()) {
-            carMenuButtonsToClick.add(CAR_MENU_LOCK_BUTTON);
+        // start the car
+        if (configuration.getOptions().car().automatedStart()) {
+            carMenuButtonsToClick.add(CAR_MENU_START_BUTTON);
         }
 
         if (!carMenuButtonsToClick.isEmpty()) {

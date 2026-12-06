@@ -27,10 +27,10 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import static de.rettichlp.ucutils.UCUtils.LOGGER;
 import static de.rettichlp.ucutils.UCUtils.messageService;
 import static de.rettichlp.ucutils.UCUtils.player;
+import static de.rettichlp.ucutils.UCUtils.storage;
 import static de.rettichlp.ucutils.UCUtils.utilService;
 import static java.lang.System.currentTimeMillis;
 import static java.util.Comparator.comparingDouble;
-import static java.util.List.copyOf;
 import static java.util.Optional.empty;
 import static java.util.Optional.ofNullable;
 import static net.minecraft.core.BlockPos.ZERO;
@@ -127,34 +127,52 @@ public class VehicleService {
         this.latestCarMenuClickEvents = clickEventsByHoverTitle;
 
         if (!this.pendingCarMenuButtons.isEmpty()) {
-            utilService.delayedAction(() -> {
-                List<String> buttonHoverTitles = copyOf(this.pendingCarMenuButtons);
-                if (buttonHoverTitles.isEmpty()) {
-                    return;
-                }
-
-                DialogScreen<?> dialogScreen = this.latestCarMenuScreen;
-                if (dialogScreen == null || Minecraft.getInstance().gui.screen() != dialogScreen) {
-                    LOGGER.debug("[dialog] car menu is not open (anymore), cannot click {}", buttonHoverTitles);
-                    return;
-                }
-
-                this.pendingCarMenuButtons.clear();
-
-                buttonHoverTitles.forEach(buttonHoverTitle -> {
-                    ClickEvent clickEvent = this.latestCarMenuClickEvents.get(buttonHoverTitle);
-                    if (clickEvent == null) {
-                        LOGGER.debug("[dialog] button '{}' not available, skipping", buttonHoverTitle);
-                        return;
-                    }
-
-                    LOGGER.debug("[dialog] click '{}'", buttonHoverTitle);
-                    dialogScreen.runAction(Optional.of(clickEvent));
-                });
-
-                dialogScreen.onClose();
-            }, 150);
+            utilService.delayedAction(this::clickNextPendingCarMenuButton, 150);
         }
+    }
+
+    private void clickNextPendingCarMenuButton() {
+        if (this.pendingCarMenuButtons.isEmpty()) {
+            return;
+        }
+
+        DialogScreen<?> dialogScreen = this.latestCarMenuScreen;
+        if (dialogScreen == null || Minecraft.getInstance().gui.screen() != dialogScreen) {
+            LOGGER.debug("[dialog] car menu is not open (anymore), cannot click {}", this.pendingCarMenuButtons);
+            return;
+        }
+
+        while (!this.pendingCarMenuButtons.isEmpty()) {
+            String buttonHoverTitle = this.pendingCarMenuButtons.removeFirst();
+
+            // the lock state was read from the menu
+            if (buttonHoverTitle.equals(CAR_MENU_LOCK_BUTTON) && storage.isCarLocked()) {
+                LOGGER.debug("[dialog] car is already locked, skipping '{}'", buttonHoverTitle);
+                continue;
+            }
+
+            ClickEvent clickEvent = this.latestCarMenuClickEvents.get(buttonHoverTitle);
+            if (clickEvent == null) {
+                LOGGER.debug("[dialog] button '{}' not available, skipping", buttonHoverTitle);
+                continue;
+            }
+
+            // only one button per menu, because the server replaces the menu after every action
+            LOGGER.debug("[dialog] click '{}'", buttonHoverTitle);
+            dialogScreen.runAction(Optional.of(clickEvent));
+
+            if (this.pendingCarMenuButtons.isEmpty()) {
+                dialogScreen.onClose();
+            } else {
+                // the next button is clicked as soon as the menu is opened again, give up if it is not
+                utilService.delayedAction(this.pendingCarMenuButtons::clear, 3000);
+            }
+
+            return;
+        }
+
+        // nothing left to click
+        dialogScreen.onClose();
     }
 
     /**
