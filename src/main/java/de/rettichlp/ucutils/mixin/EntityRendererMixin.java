@@ -87,25 +87,28 @@ public abstract class EntityRendererMixin<T extends Entity, S extends EntityRend
             poseStack.popPose();
         }
 
-        // handle afk tag
-        boolean afkTagPresent = configuration.getOptions().nameTag().afk() && nameTagService.isAfk(playerName);
-        if (afkTagPresent) {
-            poseStack.pushPose();
-            poseStack.scale(0.7f, 0.7f, 0.7f);
-            submitNodeCollector.submitNameTag(poseStack, state.nameTagAttachment.add(0, 1.3, 0), offset, AFK_TAG, !state.isDiscrete, state.lightCoords, camera);
-            poseStack.popPose();
+        // handle status tag: afk tag for afk players or detention case marker for DOJ
+        Component statusTag = null;
+        if (nameTagService.isAfk(playerName)) {
+            if (configuration.getOptions().nameTag().afk()) {
+                statusTag = AFK_TAG;
+            }
+        } else {
+            List<DyeColor> detentionCaseColors = storage.getDetentionCases().stream()
+                    .filter(detentionCase -> detentionCase.playerName().equalsIgnoreCase(playerName))
+                    .map(DetentionCase::dyeColor)
+                    .toList();
+
+            if (!detentionCaseColors.isEmpty()) {
+                TextColor detentionCaseColor = detentionCaseColors.contains(DyeColor.YELLOW) ? YELLOW : GOLD;
+                statusTag = literal("⚖").withColor(detentionCaseColor).withStyle(BOLD);
+            }
         }
 
-        // handle detention case marker, above the afk tag if present
-        List<DyeColor> detentionCaseColors = storage.getDetentionCases().stream()
-                .filter(detentionCase -> detentionCase.playerName().equalsIgnoreCase(playerName))
-                .map(DetentionCase::dyeColor)
-                .toList();
-        if (!detentionCaseColors.isEmpty()) {
-            TextColor detentionCaseColor = detentionCaseColors.contains(DyeColor.YELLOW) ? YELLOW : GOLD;
+        if (statusTag != null) {
             poseStack.pushPose();
             poseStack.scale(0.7f, 0.7f, 0.7f);
-            submitNodeCollector.submitNameTag(poseStack, state.nameTagAttachment.add(0, afkTagPresent ? 1.7 : 1.3, 0), offset, literal("⚖").withColor(detentionCaseColor), !state.isDiscrete, state.lightCoords, camera);
+            submitNodeCollector.submitNameTag(poseStack, state.nameTagAttachment.add(0, 1.3, 0), offset, statusTag, !state.isDiscrete, state.lightCoords, camera);
             poseStack.popPose();
         }
     }
