@@ -16,6 +16,7 @@ import java.util.Optional;
 import static de.rettichlp.ucutils.UCUtils.configuration;
 import static de.rettichlp.ucutils.UCUtils.player;
 import static de.rettichlp.ucutils.UCUtils.storage;
+import static de.rettichlp.ucutils.UCUtils.utilService;
 import static de.rettichlp.ucutils.UCUtils.vehicleService;
 import static de.rettichlp.ucutils.common.services.VehicleService.CAR_MENU_START_BUTTON;
 
@@ -38,7 +39,9 @@ public abstract class EntityMixin {
 
         Entity self = (Entity) (Object) this;
         if (self.equals(player) && entityToRide instanceof ArmorStand) {
-            handlePotentialCarEntered(entityToRide);
+            // the player is the first passenger of the armor stand, so the car model passengers are added after the
+            // player started riding and must be waited for
+            utilService.delayedAction(() -> handlePotentialCarEntered(entityToRide), 300);
         }
     }
 
