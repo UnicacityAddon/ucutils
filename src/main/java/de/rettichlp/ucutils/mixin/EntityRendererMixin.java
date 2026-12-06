@@ -17,6 +17,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import static de.rettichlp.ucutils.UCUtils.configuration;
 import static de.rettichlp.ucutils.UCUtils.nameTagService;
 import static de.rettichlp.ucutils.UCUtils.storage;
+import static de.rettichlp.ucutils.common.services.VehicleService.CAR_SYMBOL;
 import static net.minecraft.ChatFormatting.BOLD;
 import static net.minecraft.network.chat.Component.literal;
 import static net.minecraft.network.chat.TextColor.GOLD;
@@ -25,7 +26,28 @@ import static net.minecraft.network.chat.TextColor.GOLD;
 public abstract class EntityRendererMixin<T extends Entity, S extends EntityRenderState> {
 
     @Unique
+    private static final float CAR_SYMBOL_SCALE = 2.0f;
+
+    @Unique
     private static final Component AFK_TAG = literal("ᴀꜰᴋ").withColor(GOLD).withStyle(BOLD);
+
+    @Inject(method = "submitNameDisplay(Lnet/minecraft/client/renderer/entity/state/EntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;I)V",
+            at = @At("HEAD"),
+            cancellable = true)
+    private void ucutils$submitNameDisplayHead(S state,
+                                               PoseStack poseStack,
+                                               SubmitNodeCollector submitNodeCollector,
+                                               CameraRenderState camera,
+                                               int offset,
+                                               CallbackInfo ci) {
+        if (state.nameTag == CAR_SYMBOL) {
+            poseStack.pushPose();
+            poseStack.scale(CAR_SYMBOL_SCALE, CAR_SYMBOL_SCALE, CAR_SYMBOL_SCALE);
+            submitNodeCollector.submitNameTag(poseStack, state.nameTagAttachment.scale(1 / CAR_SYMBOL_SCALE), offset, CAR_SYMBOL, !state.isDiscrete, state.lightCoords, camera);
+            poseStack.popPose();
+            ci.cancel();
+        }
+    }
 
     @Inject(method = "submitNameDisplay(Lnet/minecraft/client/renderer/entity/state/EntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;I)V",
             at = @At(value = "INVOKE",

@@ -17,6 +17,7 @@
     "ChatScreenMixin",
     "ClientPacketListenerMixin",
     "ClientPlayNetworkHandlerMixin",
+    "ArmorStandRendererMixin",
     "EntityHitboxDebugRendererMixin",
     "EntityRendererMixin",
     "FontSetMixin",
