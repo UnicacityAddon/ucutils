@@ -25,6 +25,7 @@
     "HudMixin",
     "ItemEntityRendererMixin",
     "KeyboardHandlerMixin",
+    "MinecraftMixin",
     "MultiPlayerGameModeMixin",
     "PauseScreenMixin",
     "PlayerTabOverlayMixin",
