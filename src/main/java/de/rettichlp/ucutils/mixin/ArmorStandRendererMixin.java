@@ -28,7 +28,7 @@ public abstract class ArmorStandRendererMixin {
             return;
         }
 
-        if (entity.isRemoved() || entity.getPassengers().contains(player) || !entity.equals(storage.getCarRootEntity())) {
+        if (entity.isRemoved() || entity.getPassengers().contains(player) || !entity.equals(storage.getLastCarRootEntity())) {
             return;
         }
 
