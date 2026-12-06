@@ -13,11 +13,10 @@
   },
   "client": [
     "AbstractContainerScreenMixin",
+    "ArmorStandRendererMixin",
     "ChatScreenMixin",
     "ClientPacketListenerMixin",
     "ClientPlayNetworkHandlerMixin",
-    "ArmorStandRendererMixin",
-    "DialogControlSetMixin",
     "DialogScreenMixin",
     "EntityHitboxDebugRendererMixin",
     "EntityRendererMixin",

@@ -22,12 +22,9 @@ import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.player.LocalPlayer;
 import org.slf4j.Logger;
 
-import static com.mojang.blaze3d.platform.InputConstants.UNKNOWN;
 import static com.mojang.blaze3d.platform.InputConstants.Type.KEYBOARD;
+import static com.mojang.blaze3d.platform.InputConstants.UNKNOWN;
 import static java.lang.Boolean.getBoolean;
-import static org.apache.logging.log4j.Level.DEBUG;
-import static org.apache.logging.log4j.Level.INFO;
-import static org.apache.logging.log4j.core.config.Configurator.setLevel;
 import static java.lang.System.currentTimeMillis;
 import static java.util.Objects.isNull;
 import static java.util.concurrent.TimeUnit.MINUTES;
@@ -100,8 +97,6 @@ public class UCUtils implements ModInitializer {
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
             player = client.player;
             networkHandler = handler;
-
-            setLevel(MOD_ID, commandService.isSuperUser() ? DEBUG : INFO);
 
             boolean isUnicaCity = isUnicaCity(handler);
             storage.setUnicaCity(isUnicaCity);
