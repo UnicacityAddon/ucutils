@@ -12,6 +12,7 @@ import de.rettichlp.ucutils.common.services.RenderService;
 import de.rettichlp.ucutils.common.services.ResyncableTimer;
 import de.rettichlp.ucutils.common.services.SyncService;
 import de.rettichlp.ucutils.common.services.UtilService;
+import de.rettichlp.ucutils.common.services.VehicleService;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
@@ -21,8 +22,8 @@ import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.player.LocalPlayer;
 import org.slf4j.Logger;
 
-import static com.mojang.blaze3d.platform.InputConstants.UNKNOWN;
 import static com.mojang.blaze3d.platform.InputConstants.Type.KEYBOARD;
+import static com.mojang.blaze3d.platform.InputConstants.UNKNOWN;
 import static java.lang.Boolean.getBoolean;
 import static java.lang.System.currentTimeMillis;
 import static java.util.Objects.isNull;
@@ -54,6 +55,7 @@ public class UCUtils implements ModInitializer {
     public static final RenderService renderService = new RenderService();
     public static final SyncService syncService = new SyncService();
     public static final UtilService utilService = new UtilService();
+    public static final VehicleService vehicleService = new VehicleService();
 
     public static final KeyMapping.Category KEY_CATEGORY = register(fromNamespaceAndPath(MOD_ID, "name"));
     public static final KeyMapping REINFORCEMENT_ACCEPT_KEY = registerKeyMapping(new KeyMapping("ucutils.key.reinforcement_accept", KEYBOARD, UNKNOWN.getValue(), KEY_CATEGORY));

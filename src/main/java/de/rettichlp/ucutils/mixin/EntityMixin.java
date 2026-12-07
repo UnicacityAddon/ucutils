@@ -1,18 +1,25 @@
 package de.rettichlp.ucutils.mixin;
 
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.vehicle.minecart.Minecart;
+import net.minecraft.world.entity.decoration.ArmorStand;
 import org.jetbrains.annotations.NotNull;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import static de.rettichlp.ucutils.UCUtils.commandService;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
 import static de.rettichlp.ucutils.UCUtils.configuration;
 import static de.rettichlp.ucutils.UCUtils.player;
 import static de.rettichlp.ucutils.UCUtils.storage;
 import static de.rettichlp.ucutils.UCUtils.utilService;
+import static de.rettichlp.ucutils.UCUtils.vehicleService;
+import static de.rettichlp.ucutils.common.services.VehicleService.CAR_MENU_LOCK_BUTTON;
+import static de.rettichlp.ucutils.common.services.VehicleService.CAR_MENU_START_BUTTON;
 
 @Mixin(Entity.class)
 public abstract class EntityMixin {
@@ -32,18 +39,46 @@ public abstract class EntityMixin {
         }
 
         Entity self = (Entity) (Object) this;
-        if (self.equals(player) && entityToRide instanceof Minecart minecart) {
-            storage.setMinecartEntityToHighlight(minecart);
+        if (self.equals(player) && entityToRide instanceof ArmorStand) {
+            // the player is the first passenger of the armor stand, so the car model passengers are added after the
+            // player started riding and must be waited for
+            utilService.delayedAction(() -> handlePotentialCarEntered(entityToRide), 300);
+        }
+    }
 
-            if (configuration.getOptions().car().automatedStart() && !storage.isPremium()) {
-                // start the car with a small delay to ensure the player is fully in the vehicle
-                utilService.delayedAction(() -> commandService.sendCommand("car start"), 500);
-            }
+    @Unique
+    private void handlePotentialCarEntered(Entity entityToRide) {
+        Entity playerVehicle = player.getVehicle();
+        if (entityToRide == null || playerVehicle == null) {
+            return;
+        }
 
-            // lock the car after 1 second and the small delay if not already locked
-            if (!storage.isCarLocked() && configuration.getOptions().car().automatedLock() && !storage.isPremium()) {
-                utilService.delayedAction(() -> commandService.sendCommand("car lock"), 1500);
-            }
+        if (!entityToRide.equals(playerVehicle)) {
+            return;
+        }
+
+        // check if it is car
+        Optional<String> optionalCarModelId = vehicleService.getCarModelId(entityToRide);
+        if (optionalCarModelId.isEmpty()) {
+            return;
+        }
+
+        storage.setLastCarRootEntity(entityToRide);
+
+        List<String> carMenuButtonsToClick = new ArrayList<>();
+
+        // lock the car
+        if (configuration.getOptions().car().automatedLock()) {
+            carMenuButtonsToClick.add(CAR_MENU_LOCK_BUTTON);
+        }
+
+        // start the car
+        if (configuration.getOptions().car().automatedStart()) {
+            carMenuButtonsToClick.add(CAR_MENU_START_BUTTON);
+        }
+
+        if (!carMenuButtonsToClick.isEmpty()) {
+            vehicleService.openCarMenuAndClick(carMenuButtonsToClick);
         }
     }
 }

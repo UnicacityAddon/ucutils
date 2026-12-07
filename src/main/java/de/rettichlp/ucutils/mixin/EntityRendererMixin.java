@@ -1,31 +1,59 @@
 package de.rettichlp.ucutils.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import de.rettichlp.ucutils.common.models.DetentionCase;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.TextColor;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.DyeColor;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import java.util.List;
+
 import static de.rettichlp.ucutils.UCUtils.configuration;
 import static de.rettichlp.ucutils.UCUtils.nameTagService;
 import static de.rettichlp.ucutils.UCUtils.storage;
+import static de.rettichlp.ucutils.common.services.VehicleService.CAR_SYMBOL;
 import static net.minecraft.ChatFormatting.BOLD;
 import static net.minecraft.network.chat.Component.literal;
 import static net.minecraft.network.chat.TextColor.GOLD;
+import static net.minecraft.network.chat.TextColor.YELLOW;
 
 @Mixin(EntityRenderer.class)
 public abstract class EntityRendererMixin<T extends Entity, S extends EntityRenderState> {
 
     @Unique
+    private static final float CAR_SYMBOL_SCALE = 2.0f;
+
+    @Unique
     private static final Component AFK_TAG = literal("ᴀꜰᴋ").withColor(GOLD).withStyle(BOLD);
+
+    @Inject(method = "submitNameDisplay(Lnet/minecraft/client/renderer/entity/state/EntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;I)V",
+            at = @At("HEAD"),
+            cancellable = true)
+    private void ucutils$submitNameDisplayHead(S state,
+                                               PoseStack poseStack,
+                                               SubmitNodeCollector submitNodeCollector,
+                                               CameraRenderState camera,
+                                               int offset,
+                                               CallbackInfo ci) {
+        if (state.nameTag == CAR_SYMBOL) {
+            poseStack.pushPose();
+            poseStack.scale(CAR_SYMBOL_SCALE, CAR_SYMBOL_SCALE, CAR_SYMBOL_SCALE);
+            submitNodeCollector.submitNameTag(poseStack, state.nameTagAttachment.scale(1 / CAR_SYMBOL_SCALE), offset, CAR_SYMBOL, !state.isDiscrete, state.lightCoords, camera);
+            poseStack.popPose();
+            ci.cancel();
+        }
+    }
 
     @Inject(method = "submitNameDisplay(Lnet/minecraft/client/renderer/entity/state/EntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;I)V",
             at = @At(value = "INVOKE",
@@ -59,11 +87,28 @@ public abstract class EntityRendererMixin<T extends Entity, S extends EntityRend
             poseStack.popPose();
         }
 
-        // handle afk tag
-        if (configuration.getOptions().nameTag().afk() && nameTagService.isAfk(playerName)) {
+        // handle status tag: afk tag for afk players or detention case marker for DOJ
+        Component statusTag = null;
+        if (nameTagService.isAfk(playerName)) {
+            if (configuration.getOptions().nameTag().afk()) {
+                statusTag = AFK_TAG;
+            }
+        } else {
+            List<DyeColor> detentionCaseColors = storage.getDetentionCases().stream()
+                    .filter(detentionCase -> detentionCase.playerName().equalsIgnoreCase(playerName))
+                    .map(DetentionCase::dyeColor)
+                    .toList();
+
+            if (!detentionCaseColors.isEmpty()) {
+                TextColor detentionCaseColor = detentionCaseColors.contains(DyeColor.YELLOW) ? YELLOW : GOLD;
+                statusTag = literal("⚖").withColor(detentionCaseColor).withStyle(BOLD);
+            }
+        }
+
+        if (statusTag != null) {
             poseStack.pushPose();
             poseStack.scale(0.7f, 0.7f, 0.7f);
-            submitNodeCollector.submitNameTag(poseStack, state.nameTagAttachment.add(0, 1.3, 0), offset, AFK_TAG, !state.isDiscrete, state.lightCoords, camera);
+            submitNodeCollector.submitNameTag(poseStack, state.nameTagAttachment.add(0, 1.3, 0), offset, statusTag, !state.isDiscrete, state.lightCoords, camera);
             poseStack.popPose();
         }
     }

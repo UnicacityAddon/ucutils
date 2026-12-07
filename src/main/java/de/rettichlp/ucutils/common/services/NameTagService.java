@@ -45,6 +45,15 @@ public class NameTagService {
         return team != null && !isADuty(playerInfo) && team.getCollisionRule() == NEVER;
     }
 
+    public Component getOnlineStatus(String playerName) {
+        return networkHandler.getListedOnlinePlayers().stream()
+                .map(playerInfo -> playerInfo.getProfile().name())
+                .filter(name -> name.equalsIgnoreCase(playerName))
+                .findFirst()
+                .map(name -> isAfk(name) ? literal("AFK").withColor(GOLD) : literal("Online").withColor(GREEN))
+                .orElseGet(() -> literal("Offline").withColor(RED));
+    }
+
     public @NotNull TextColor getWantedPointColor(int wantedPointAmount) {
         TextColor color;
 

@@ -1,6 +1,7 @@
 package de.rettichlp.ucutils.common;
 
 import de.rettichlp.ucutils.common.models.Countdown;
+import de.rettichlp.ucutils.common.models.DetentionCase;
 import de.rettichlp.ucutils.common.models.Faction;
 import de.rettichlp.ucutils.common.models.FactionEntry;
 import de.rettichlp.ucutils.common.models.FactionMember;
@@ -12,7 +13,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.vehicle.minecart.Minecart;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.saveddata.maps.MapId;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -38,6 +39,9 @@ public class Storage {
 
     @Getter
     private final List<Countdown> countdowns = new ArrayList<>();
+
+    @Getter
+    private final List<DetentionCase> detentionCases = new ArrayList<>();
 
     @Getter
     private final Set<FactionEntry> factionEntries = new HashSet<>();
@@ -105,7 +109,7 @@ public class Storage {
 
     @Getter
     @Setter
-    private Minecart minecartEntityToHighlight;
+    private Entity lastCarRootEntity;
 
     @Getter
     @Setter
@@ -149,6 +153,8 @@ public class Storage {
         LOGGER.info("countdowns[{}]: {}", this.countdowns.size(), this.countdowns);
         // dealerPosition
         LOGGER.info("dealerPosition: {}", this.dealerPosition);
+        // detentionCases
+        LOGGER.info("detentionCases[{}]: {}", this.detentionCases.size(), this.detentionCases);
         // factionEntries
         this.factionEntries.forEach(factionEntry -> LOGGER.info("factionEntries[{}:{}]: {}", factionEntry.faction(), factionEntry.members().size(), factionEntry.members()));
         // medicBandageCooldowns
@@ -171,10 +177,10 @@ public class Storage {
         LOGGER.info("dead: {}", this.dead);
         // joinTimestamp
         LOGGER.info("joinTimestamp: {}", this.joinTimestamp);
+        // lastCarRootEntity
+        LOGGER.info("lastCarRootEntity: {}", this.lastCarRootEntity);
         // medicStatus
         LOGGER.info("medicStatus: {}", this.medicStatus);
-        // minecartEntityToHighlight
-        LOGGER.info("minecartEntityToHighlight: {}", this.minecartEntityToHighlight);
         // moneyAtmAmount
         LOGGER.info("moneyAtmAmount: {}", this.moneyAtmAmount);
         // premium
