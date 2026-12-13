@@ -5,8 +5,7 @@ import lombok.Getter;
 import net.minecraft.network.chat.Component;
 
 import java.awt.Color;
-import java.util.HashSet;
-import java.util.Set;
+import java.util.concurrent.CopyOnWriteArraySet;
 
 import static de.rettichlp.ucutils.UCUtils.configuration;
 import static de.rettichlp.ucutils.UCUtils.utilService;
@@ -20,7 +19,7 @@ import static java.time.Duration.ofMillis;
 public class NotificationService {
 
     @Getter
-    private final Set<Notification> notifications = new HashSet<>();
+    private final CopyOnWriteArraySet<Notification> notifications = new CopyOnWriteArraySet<>();
 
     public void sendSuccessNotification(Component text) {
         sendNotification(text, GREEN, 5000);

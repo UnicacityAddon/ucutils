@@ -14,7 +14,7 @@ import org.jetbrains.annotations.Contract;
 import org.jspecify.annotations.NonNull;
 
 import java.util.List;
-import java.util.Set;
+import java.util.concurrent.CopyOnWriteArraySet;
 import java.util.regex.Pattern;
 
 import static de.rettichlp.ucutils.UCUtils.MOD_ID;
@@ -24,7 +24,7 @@ import static java.util.regex.Pattern.compile;
 public class TheRettingtonCompanionIntegration implements TheRettingtonCompanionApi {
 
     @Override
-    public Set<Notification> getNotifications() {
+    public CopyOnWriteArraySet<Notification> getNotifications() {
         return notificationService.getNotifications();
     }
 
