@@ -46,8 +46,8 @@ dependencies {
     implementation("org.atteo.classindex:classindex:3.13")
     annotationProcessor("org.atteo.classindex:classindex:3.13")
 
-    compileOnly("maven.modrinth:the-rettington-companion:2.6.1+26.3")
-    localRuntime("maven.modrinth:the-rettington-companion:2.6.1+26.3")
+    compileOnly("maven.modrinth:the-rettington-companion:2.7.0+26.2")
+    localRuntime("maven.modrinth:the-rettington-companion:2.7.0+26.2")
 }
 
 tasks.processResources {
